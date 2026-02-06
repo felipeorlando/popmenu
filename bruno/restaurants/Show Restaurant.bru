@@ -1,0 +1,11 @@
+meta {
+  name: Show Restaurant
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/api/v1/restaurants/{{restaurantId}}
+  body: none
+  auth: none
+}

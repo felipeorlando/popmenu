@@ -1,0 +1,23 @@
+meta {
+  name: Create Menu
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/v1/restaurants/{{restaurantId}}/menus
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "menu": {
+      "name": "brunch"
+    }
+  }
+}

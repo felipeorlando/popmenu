@@ -1,0 +1,11 @@
+meta {
+  name: Delete Menu
+  type: http
+  seq: 5
+}
+
+delete {
+  url: {{baseUrl}}/api/v1/restaurants/{{restaurantId}}/menus/{{menuId}}
+  body: none
+  auth: none
+}

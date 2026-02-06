@@ -1,0 +1,23 @@
+meta {
+  name: Update Menu
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/api/v1/restaurants/{{restaurantId}}/menus/{{menuId}}
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "menu": {
+      "name": "updated menu"
+    }
+  }
+}

@@ -1,0 +1,41 @@
+meta {
+  name: Import JSON
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/imports
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "restaurants": [
+      {
+        "name": "Poppo's Cafe",
+        "menus": [
+          {
+            "name": "lunch",
+            "menu_items": [
+              { "name": "Burger", "price": 9.00 },
+              { "name": "Small Salad", "price": 5.00 }
+            ]
+          },
+          {
+            "name": "dinner",
+            "menu_items": [
+              { "name": "Burger", "price": 15.00 },
+              { "name": "Large Salad", "price": 8.00 }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

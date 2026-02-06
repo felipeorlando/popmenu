@@ -1,0 +1,24 @@
+meta {
+  name: Add Item to Menu
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/v1/restaurants/{{restaurantId}}/menus/{{menuId}}/menu_items
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "menu_item": {
+      "name": "Burger",
+      "price": 12.50
+    }
+  }
+}
