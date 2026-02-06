@@ -11,6 +11,7 @@ Rails.application.routes.draw do
           resources :menu_items, only: %i[create destroy]
         end
       end
+      resources :imports, only: %i[create]
     end
   end
 end
