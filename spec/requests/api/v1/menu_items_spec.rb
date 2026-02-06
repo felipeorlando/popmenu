@@ -8,7 +8,7 @@ RSpec.describe "Api::V1::MenuItems", type: :request do
       create(:menu_item, menu: menu, name: "Burger", price: 9.0)
       create(:menu_item, menu: menu, name: "Salad", price: 5.0)
 
-      get "/api/v1/menus/#{menu.id}/menu_items"
+      get "/api/v1/menus/#{menu.id}/menu_items", as: :json
 
       expect(response).to have_http_status(:ok)
       json = JSON.parse(response.body)
@@ -20,7 +20,7 @@ RSpec.describe "Api::V1::MenuItems", type: :request do
     it "creates a menu item" do
       expect {
         post "/api/v1/menus/#{menu.id}/menu_items",
-          params: { menu_item: { name: "Fries", price: 4.50 } }
+          params: { menu_item: { name: "Fries", price: 4.50 } }, as: :json
       }.to change(MenuItem, :count).by(1)
 
       expect(response).to have_http_status(:created)
@@ -31,7 +31,7 @@ RSpec.describe "Api::V1::MenuItems", type: :request do
 
     it "returns errors for invalid params" do
       post "/api/v1/menus/#{menu.id}/menu_items",
-        params: { menu_item: { name: "", price: -1 } }
+        params: { menu_item: { name: "", price: -1 } }, as: :json
 
       expect(response).to have_http_status(:unprocessable_entity)
     end
@@ -42,7 +42,7 @@ RSpec.describe "Api::V1::MenuItems", type: :request do
       item = create(:menu_item, menu: menu, name: "Old", price: 5.0)
 
       patch "/api/v1/menu_items/#{item.id}",
-        params: { menu_item: { name: "New", price: 7.0 } }
+        params: { menu_item: { name: "New", price: 7.0 } }, as: :json
 
       expect(response).to have_http_status(:ok)
       item.reload
@@ -56,7 +56,7 @@ RSpec.describe "Api::V1::MenuItems", type: :request do
       item = create(:menu_item, menu: menu)
 
       expect {
-        delete "/api/v1/menu_items/#{item.id}"
+        delete "/api/v1/menu_items/#{item.id}", as: :json
       }.to change(MenuItem, :count).by(-1)
 
       expect(response).to have_http_status(:no_content)

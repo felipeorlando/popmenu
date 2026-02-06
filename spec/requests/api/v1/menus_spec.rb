@@ -6,7 +6,7 @@ RSpec.describe "Api::V1::Menus", type: :request do
       menu = create(:menu)
       create(:menu_item, menu: menu, name: "Burger", price: 9.0)
 
-      get "/api/v1/menus"
+      get "/api/v1/menus", as: :json
 
       expect(response).to have_http_status(:ok)
       json = JSON.parse(response.body)
@@ -21,7 +21,7 @@ RSpec.describe "Api::V1::Menus", type: :request do
       menu = create(:menu, name: "lunch")
       create(:menu_item, menu: menu, name: "Salad", price: 5.0)
 
-      get "/api/v1/menus/#{menu.id}"
+      get "/api/v1/menus/#{menu.id}", as: :json
 
       expect(response).to have_http_status(:ok)
       json = JSON.parse(response.body)
@@ -30,7 +30,7 @@ RSpec.describe "Api::V1::Menus", type: :request do
     end
 
     it "returns 404 for non-existent menu" do
-      get "/api/v1/menus/999"
+      get "/api/v1/menus/999", as: :json
 
       expect(response).to have_http_status(:not_found)
     end
@@ -39,7 +39,7 @@ RSpec.describe "Api::V1::Menus", type: :request do
   describe "POST /api/v1/menus" do
     it "creates a menu" do
       expect {
-        post "/api/v1/menus", params: { menu: { name: "dinner" } }
+        post "/api/v1/menus", params: { menu: { name: "dinner" } }, as: :json
       }.to change(Menu, :count).by(1)
 
       expect(response).to have_http_status(:created)
@@ -48,7 +48,7 @@ RSpec.describe "Api::V1::Menus", type: :request do
     end
 
     it "returns errors for invalid params" do
-      post "/api/v1/menus", params: { menu: { name: "" } }
+      post "/api/v1/menus", params: { menu: { name: "" } }, as: :json
 
       expect(response).to have_http_status(:unprocessable_entity)
     end
@@ -58,7 +58,7 @@ RSpec.describe "Api::V1::Menus", type: :request do
     it "updates the menu" do
       menu = create(:menu, name: "old name")
 
-      patch "/api/v1/menus/#{menu.id}", params: { menu: { name: "new name" } }
+      patch "/api/v1/menus/#{menu.id}", params: { menu: { name: "new name" } }, as: :json
 
       expect(response).to have_http_status(:ok)
       expect(menu.reload.name).to eq("new name")
@@ -70,7 +70,7 @@ RSpec.describe "Api::V1::Menus", type: :request do
       menu = create(:menu)
 
       expect {
-        delete "/api/v1/menus/#{menu.id}"
+        delete "/api/v1/menus/#{menu.id}", as: :json
       }.to change(Menu, :count).by(-1)
 
       expect(response).to have_http_status(:no_content)
