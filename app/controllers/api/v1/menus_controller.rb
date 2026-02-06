@@ -1,17 +1,18 @@
 module Api
   module V1
     class MenusController < BaseController
+      before_action :set_restaurant
       before_action :set_menu, only: %i[show update destroy]
 
       def index
-        @menus = Menu.includes(:menu_items).all
+        @menus = @restaurant.menus.includes(menu_menu_items: :menu_item)
       end
 
       def show
       end
 
       def create
-        @menu = Menu.new(menu_params)
+        @menu = @restaurant.menus.build(menu_params)
 
         if @menu.save
           render :show, status: :created
@@ -35,8 +36,12 @@ module Api
 
       private
 
+      def set_restaurant
+        @restaurant = Restaurant.find(params[:restaurant_id])
+      end
+
       def set_menu
-        @menu = Menu.includes(:menu_items).find(params[:id])
+        @menu = @restaurant.menus.includes(menu_menu_items: :menu_item).find(params[:id])
       end
 
       def menu_params

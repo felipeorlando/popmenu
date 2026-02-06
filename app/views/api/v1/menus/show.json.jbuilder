@@ -1,4 +1,6 @@
 json.extract! @menu, :id, :name, :created_at, :updated_at
-json.menu_items @menu.menu_items do |item|
-  json.extract! item, :id, :name, :price
+json.menu_items @menu.menu_menu_items do |mmi|
+  json.id mmi.menu_item.id
+  json.name mmi.menu_item.name
+  json.price mmi.price
 end

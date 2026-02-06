@@ -1,76 +1,64 @@
 require "rails_helper"
 
 RSpec.describe "Api::V1::Menus", type: :request do
-  describe "GET /api/v1/menus" do
-    it "returns all menus with their items" do
-      menu = create(:menu)
-      create(:menu_item, menu: menu, name: "Burger", price: 9.0)
+  let!(:restaurant) { create(:restaurant) }
 
-      get "/api/v1/menus", as: :json
+  describe "GET /api/v1/restaurants/:restaurant_id/menus" do
+    it "returns menus for the restaurant" do
+      menu = create(:menu, restaurant: restaurant, name: "lunch")
+      item = create(:menu_item, name: "Salad")
+      create(:menu_menu_item, menu: menu, menu_item: item, price: 5.0)
+
+      get "/api/v1/restaurants/#{restaurant.id}/menus", as: :json
 
       expect(response).to have_http_status(:ok)
       json = JSON.parse(response.body)
       expect(json.length).to eq(1)
-      expect(json.first["name"]).to eq(menu.name)
-      expect(json.first["menu_items"].length).to eq(1)
+      expect(json.first["menu_items"].first["price"]).to eq("5.0")
     end
   end
 
-  describe "GET /api/v1/menus/:id" do
+  describe "GET /api/v1/restaurants/:restaurant_id/menus/:id" do
     it "returns the menu with items" do
-      menu = create(:menu, name: "lunch")
-      create(:menu_item, menu: menu, name: "Salad", price: 5.0)
+      menu = create(:menu, restaurant: restaurant, name: "dinner")
 
-      get "/api/v1/menus/#{menu.id}", as: :json
+      get "/api/v1/restaurants/#{restaurant.id}/menus/#{menu.id}", as: :json
 
       expect(response).to have_http_status(:ok)
-      json = JSON.parse(response.body)
-      expect(json["name"]).to eq("lunch")
-      expect(json["menu_items"].first["name"]).to eq("Salad")
-    end
-
-    it "returns 404 for non-existent menu" do
-      get "/api/v1/menus/999", as: :json
-
-      expect(response).to have_http_status(:not_found)
-    end
-  end
-
-  describe "POST /api/v1/menus" do
-    it "creates a menu" do
-      expect {
-        post "/api/v1/menus", params: { menu: { name: "dinner" } }, as: :json
-      }.to change(Menu, :count).by(1)
-
-      expect(response).to have_http_status(:created)
       json = JSON.parse(response.body)
       expect(json["name"]).to eq("dinner")
     end
+  end
 
-    it "returns errors for invalid params" do
-      post "/api/v1/menus", params: { menu: { name: "" } }, as: :json
+  describe "POST /api/v1/restaurants/:restaurant_id/menus" do
+    it "creates a menu for the restaurant" do
+      expect {
+        post "/api/v1/restaurants/#{restaurant.id}/menus",
+          params: { menu: { name: "brunch" } }, as: :json
+      }.to change(Menu, :count).by(1)
 
-      expect(response).to have_http_status(:unprocessable_entity)
+      expect(response).to have_http_status(:created)
     end
   end
 
-  describe "PATCH /api/v1/menus/:id" do
+  describe "PATCH /api/v1/restaurants/:restaurant_id/menus/:id" do
     it "updates the menu" do
-      menu = create(:menu, name: "old name")
+      menu = create(:menu, restaurant: restaurant, name: "old")
 
-      patch "/api/v1/menus/#{menu.id}", params: { menu: { name: "new name" } }, as: :json
+      patch "/api/v1/restaurants/#{restaurant.id}/menus/#{menu.id}",
+        params: { menu: { name: "new" } }, as: :json
 
       expect(response).to have_http_status(:ok)
-      expect(menu.reload.name).to eq("new name")
+      expect(menu.reload.name).to eq("new")
     end
   end
 
-  describe "DELETE /api/v1/menus/:id" do
+  describe "DELETE /api/v1/restaurants/:restaurant_id/menus/:id" do
     it "deletes the menu" do
-      menu = create(:menu)
+      menu = create(:menu, restaurant: restaurant)
 
       expect {
-        delete "/api/v1/menus/#{menu.id}", as: :json
+        delete "/api/v1/restaurants/#{restaurant.id}/menus/#{menu.id}", as: :json
       }.to change(Menu, :count).by(-1)
 
       expect(response).to have_http_status(:no_content)

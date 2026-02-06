@@ -2,24 +2,22 @@ require "rails_helper"
 
 RSpec.describe MenuItem, type: :model do
   describe "associations" do
-    it { should belong_to(:menu) }
+    it { should have_many(:menu_menu_items).dependent(:destroy) }
+    it { should have_many(:menus).through(:menu_menu_items) }
   end
 
   describe "validations" do
+    subject { create(:menu_item) }
+
     it { should validate_presence_of(:name) }
-    it { should validate_presence_of(:price) }
-    it { should validate_numericality_of(:price).is_greater_than_or_equal_to(0) }
+    it { should validate_uniqueness_of(:name) }
   end
 
-  describe "price validation" do
-    it "rejects negative prices" do
-      item = build(:menu_item, price: -1)
-      expect(item).not_to be_valid
-    end
-
-    it "accepts zero price" do
-      item = build(:menu_item, price: 0)
-      expect(item).to be_valid
+  describe "uniqueness" do
+    it "does not allow duplicate names" do
+      create(:menu_item, name: "Burger")
+      duplicate = build(:menu_item, name: "Burger")
+      expect(duplicate).not_to be_valid
     end
   end
 end

@@ -1,44 +1,42 @@
 module Api
   module V1
     class MenuItemsController < BaseController
-      before_action :set_menu, only: %i[index create]
-      before_action :set_menu_item, only: %i[update destroy]
-
-      def index
-        @menu_items = @menu.menu_items
-      end
+      before_action :set_restaurant
+      before_action :set_menu
 
       def create
-        @menu_item = @menu.menu_items.build(menu_item_params)
+        @menu_item = MenuItem.find_or_initialize_by(name: menu_item_params[:name])
 
-        if @menu_item.save
+        if @menu_item.new_record? && !@menu_item.save
+          return render json: { errors: @menu_item.errors.full_messages }, status: :unprocessable_entity
+        end
+
+        @menu_menu_item = @menu.menu_menu_items.build(
+          menu_item: @menu_item,
+          price: menu_item_params[:price]
+        )
+
+        if @menu_menu_item.save
           render :show, status: :created
         else
-          render json: { errors: @menu_item.errors.full_messages }, status: :unprocessable_entity
-        end
-      end
-
-      def update
-        if @menu_item.update(menu_item_params)
-          render :show
-        else
-          render json: { errors: @menu_item.errors.full_messages }, status: :unprocessable_entity
+          render json: { errors: @menu_menu_item.errors.full_messages }, status: :unprocessable_entity
         end
       end
 
       def destroy
-        @menu_item.destroy
+        menu_menu_item = @menu.menu_menu_items.find_by!(menu_item_id: params[:id])
+        menu_menu_item.destroy
         head :no_content
       end
 
       private
 
-      def set_menu
-        @menu = Menu.find(params[:menu_id])
+      def set_restaurant
+        @restaurant = Restaurant.find(params[:restaurant_id])
       end
 
-      def set_menu_item
-        @menu_item = MenuItem.find(params[:id])
+      def set_menu
+        @menu = @restaurant.menus.find(params[:menu_id])
       end
 
       def menu_item_params
